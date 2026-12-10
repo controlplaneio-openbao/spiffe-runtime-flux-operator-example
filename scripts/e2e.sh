@@ -17,12 +17,74 @@ log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 fail() { printf '\033[1;31mFAIL: %s\033[0m\n' "$*" >&2; exit 1; }
 
 PIDS=()
+STATUS_PID=""
+
+# Print compact, live cluster state while the script waits. GitHub streams
+# step output, so this is the fastest way to see which object is stuck.
+status_loop() {
+  while :; do
+    sleep 20
+    echo
+    echo "[status $(date -u +%H:%M:%S)] not-ready pods"
+    kubectl get pods -A --no-headers 2>/dev/null \
+      | awk '$4 != "Running" && $4 != "Completed"' | head -20 || true
+    echo "[status $(date -u +%H:%M:%S)] not-ready Flux objects"
+    kubectl get kustomizations -A --no-headers \
+      -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason,MESSAGE:.status.conditions[?(@.type=="Ready")].message' 2>/dev/null \
+      | awk '$3 != "True"' | head -20 || true
+    kubectl get helmreleases -A --no-headers \
+      -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason,MESSAGE:.status.conditions[?(@.type=="Ready")].message' 2>/dev/null \
+      | awk '$3 != "True"' | head -20 || true
+    kubectl get resourcesets,resourcesetinputproviders -A --no-headers \
+      -o custom-columns='KIND:.kind,NS:.metadata.namespace,NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason,MESSAGE:.status.conditions[?(@.type=="Ready")].message' 2>/dev/null \
+      | awk '$4 != "True"' | head -20 || true
+  done
+}
+
+# wait_condition prints the Ready (or Complete) condition whenever it changes,
+# so a slow or stuck object explains itself before the timeout.
+wait_condition() {
+  local kind="$1" name="$2" ns="$3" type="$4" timeout="${5:-300}"
+  local start=$SECONDS summary last="" status reason message failed
+  while :; do
+    summary="$(kubectl -n "$ns" get "$kind" "$name" \
+      -o jsonpath="{.status.conditions[?(@.type=='$type')].status}|{.status.conditions[?(@.type=='$type')].reason}|{.status.conditions[?(@.type=='$type')].message}" 2>/dev/null || true)"
+    status="${summary%%|*}"
+    summary="${summary#*|}"
+    reason="${summary%%|*}"
+    message="${summary#*|}"
+    if [ "$status" = "True" ]; then
+      return 0
+    fi
+    if [ "$type" = "Complete" ]; then
+      failed="$(kubectl -n "$ns" get "$kind" "$name" \
+        -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}' 2>/dev/null || true)"
+      if [ "$failed" = "True" ]; then
+        echo "  ${kind}/${name} failed" >&2
+        return 1
+      fi
+    fi
+    if [ "${summary}|$status" != "$last" ]; then
+      echo "  ${kind}/${name}: status=${status:-unknown} reason=${reason:-unknown} ${message}"
+      last="${summary}|$status"
+    fi
+    if [ $((SECONDS - start)) -ge "$timeout" ]; then
+      echo "  timeout: ${kind}/${name} after ${timeout}s" >&2
+      return 1
+    fi
+    sleep 5
+  done
+}
+
 port_forward() {
   command kubectl --context "${KUBE_CONTEXT}" -n "$1" port-forward "service/$2" "$3:$4" >/dev/null 2>&1 &
   PIDS+=("$!")
 }
 cleanup() {
   local code=$?
+  if [ -n "${STATUS_PID}" ]; then
+    kill "${STATUS_PID}" >/dev/null 2>&1 || true
+  fi
   for pid in "${PIDS[@]:-}"; do
     kill "${pid}" >/dev/null 2>&1 || true
   done
@@ -56,11 +118,14 @@ done
 log "Bootstrapping the example"
 make -C "${ROOT_DIR}" bootstrap
 
+status_loop &
+STATUS_PID=$!
+
 log "Waiting for the FluxInstance"
-kubectl -n "${FLUX_NS}" wait fluxinstance/flux --for=condition=Ready --timeout=10m
+wait_condition fluxinstance flux "${FLUX_NS}" Ready 600
 
 log "Waiting for the OpenBao setup Job"
-kubectl -n "${OPENBAO_NS}" wait job/openbao-setup --for=condition=complete --timeout=5m
+wait_condition job openbao-setup "${OPENBAO_NS}" Complete 300
 
 log "Waiting for the SPIFFE runtime"
 kubectl -n "${SPIFFE_NS}" rollout status ds/spiffe-runtime-agent --timeout=5m
@@ -74,17 +139,19 @@ for ks in "${FLUX_NS}/flux-system" "${FLUX_NS}/openbao" "${FLUX_NS}/spiffe-runti
     kubectl -n "${ns}" get "kustomization/${name}" >/dev/null 2>&1 && break
     sleep 5
   done
-  kubectl -n "${ns}" wait "kustomization/${name}" --for=condition=Ready --timeout=15m
+  wait_condition kustomization "${name}" "${ns}" Ready 600
 done
-kubectl -n "${FLUX_NS}" wait resourcesets/apps --for=condition=Ready --timeout=15m
+wait_condition resourceset apps "${FLUX_NS}" Ready 600
 for name in frontend backend; do
   for _ in $(seq 1 60); do
     kubectl -n "${name}" get "kustomization/${name}" >/dev/null 2>&1 && break
     sleep 5
   done
-  kubectl -n "${name}" wait "kustomization/${name}" --for=condition=Ready --timeout=15m
+  wait_condition kustomization "${name}" "${name}" Ready 600
 done
-kubectl wait helmreleases --all -A --for=condition=Ready --timeout=10m
+for entry in $(kubectl get helmreleases -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\n"}{end}'); do
+  wait_condition helmrelease "${entry#*/}" "${entry%%/*}" Ready 300
+done
 
 log "Checking the FluxInstance reports mTLS and Broker API"
 [ "$(kubectl -n "${FLUX_NS}" get fluxinstance/flux -o jsonpath='{.status.spiffe.mtls.enabled}')" = "true" ] \
@@ -115,7 +182,7 @@ done
 [ "${code}" = "401" ] || fail "Zot anonymous request returned ${code}, want 401"
 
 log "Checking Flux object identity through the Broker API"
-kubectl -n "${FLUX_NS}" wait resourcesetinputprovider/zot-tags --for=condition=Ready --timeout=10m
+wait_condition resourcesetinputprovider zot-tags "${FLUX_NS}" Ready 600
 tags="$(kubectl -n "${FLUX_NS}" get resourcesetinputprovider/zot-tags -o jsonpath='{.status.exportedInputs[*].tag}')"
 [ -n "${tags}" ] || fail "zot-tags exported no tags"
 
