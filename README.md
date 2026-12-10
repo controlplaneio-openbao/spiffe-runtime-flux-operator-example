@@ -32,7 +32,7 @@ demo apps.
 
 ## Requirements
 
-Docker, kind, Terraform, kubectl, Helm and the Flux CLI with `flux mirror`.
+Docker, kind, Terraform, kubectl, the Flux CLI and `flux-mirror`.
 For local runs you also need a CPAR token with pull access to:
 
 - `openbao/distroless-fips/spiffe-agent`

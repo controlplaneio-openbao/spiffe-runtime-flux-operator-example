@@ -43,7 +43,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for bin in terraform kubectl helm docker kind curl flux; do
+for bin in terraform kubectl docker kind curl flux flux-mirror; do
   command -v "${bin}" >/dev/null 2>&1 || fail "required tool '${bin}' not found"
 done
 

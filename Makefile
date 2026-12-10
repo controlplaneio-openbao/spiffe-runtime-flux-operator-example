@@ -28,7 +28,7 @@ kind:
 
 .PHONY: cpar-login
 cpar-login:
-	flux mirror login -f $(FLUX_MIRROR_CONFIG) --plaintext
+	flux-mirror login -f $(FLUX_MIRROR_CONFIG) --plaintext
 
 .PHONY: openbao-image
 openbao-image:
@@ -45,9 +45,9 @@ cpar-secrets:
 	kubectl create namespace $(SPIFFE_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace $(FLUX_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace flux-operator-bootstrap --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-	flux mirror secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG)
-	flux mirror secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG)
-	flux mirror secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)
+	flux-mirror secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG)
+	flux-mirror secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG)
+	flux-mirror secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)
 
 .PHONY: apply
 apply:
