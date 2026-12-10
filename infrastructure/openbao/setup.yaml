@@ -24,8 +24,8 @@ data:
     csr="$(bao write -field=csr pki-int/intermediate/generate/internal \
       common_name='example.org intermediate' key_type=ec key_bits=256)"
     cert="$(bao write -field=certificate pki-svid/root/sign-intermediate \
-      csr="${csr}" format=pem_bundle ttl=43800h)"
-    bao write pki-int/intermediate/set-signed certificate="${cert}" >/dev/null
+      csr="$csr" format=pem_bundle ttl=43800h)"
+    bao write pki-int/intermediate/set-signed certificate="$cert" >/dev/null
 
     bao write pki-int/roles/workload \
       allowed_uri_sans='spiffe://example.org/ns/*,spiffe://example.org/broker-endpoint' \
