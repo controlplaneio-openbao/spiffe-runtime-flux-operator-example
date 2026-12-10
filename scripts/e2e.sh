@@ -123,9 +123,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for bin in terraform kubectl docker kind curl flux flux-mirror; do
+for bin in terraform kubectl docker kind curl flux; do
   command -v "${bin}" >/dev/null 2>&1 || fail "required tool '${bin}' not found"
 done
+if ! command -v flux-mirror >/dev/null 2>&1 && ! flux mirror version >/dev/null 2>&1; then
+  fail "flux-mirror or the Flux CLI mirror plugin (flux mirror) is required"
+fi
 
 log "Bootstrapping the example"
 timeout 12m make -C "${ROOT_DIR}" bootstrap

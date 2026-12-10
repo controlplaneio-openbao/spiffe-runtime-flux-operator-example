@@ -37,7 +37,26 @@ demo apps.
 
 ## Requirements
 
-Docker, kind, Terraform, kubectl, the Flux CLI and `flux-mirror`.
+Install these locally:
+
+| Binary | Used for |
+|---|---|
+| `docker` | building and loading the local OpenBao image |
+| `kind` | creating the cluster and loading images |
+| `terraform` | kind cluster and Flux bootstrap |
+| `kubectl` | namespaces, pull Secrets and inspection |
+| `flux` | Flux CLI |
+| `mirror` CLI plugin (`flux mirror`) or standalone `flux-mirror` | CPAR login and pull Secrets |
+| `openssl` | generating the Receiver token |
+| `git` | resolving `GIT_REF` and cloning the example |
+| `make` | running the bootstrap targets |
+
+The Flux CLI plugin is used as `flux mirror ...`; a standalone `flux-mirror`
+binary on `PATH` is also accepted. The Makefile detects either form.
+
+Optional: `gh` is only used as a fallback to obtain the GitHub token when
+`GITHUB_TOKEN` and `GH_TOKEN` are unset.
+
 For local runs you also need a CPAR token with pull access to:
 
 - `openbao/distroless-fips/spiffe-agent`
@@ -48,7 +67,10 @@ For local runs you also need a CPAR token with pull access to:
 
 ```shell
 export CPAR_TOKEN=...
-export GITHUB_TOKEN=...   # or run `gh auth login` first
+
+# Optional when `gh auth token` is already available:
+# export GITHUB_TOKEN=...
+
 make bootstrap
 ```
 

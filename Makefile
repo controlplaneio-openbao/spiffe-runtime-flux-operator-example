@@ -7,11 +7,15 @@ FLUX_NS ?= flux-system
 TRUST_DOMAIN ?= example.org
 SPIFFE_RUNTIME_VERSION ?= 0.0.3
 FLUX_MIRROR_CONFIG ?= flux-mirror.local.yaml
+# Use the standalone binary when present, otherwise the Flux CLI plugin
+# installed as `flux mirror`.
+FLUX_MIRROR ?= $(shell if command -v flux-mirror >/dev/null 2>&1; then printf '%s' 'flux-mirror'; elif flux mirror version >/dev/null 2>&1; then printf '%s' 'flux mirror'; else printf '%s' 'flux-mirror'; fi)
 RECEIVER_TOKEN ?= $(shell openssl rand -hex 16)
 GIT_REF ?= refs/heads/$(shell git branch --show-current)
 # Token used by Flux to clone this private example repository. In CI this is
 # the workflow GITHUB_TOKEN; locally it falls back to the gh CLI login.
 GIT_TOKEN ?= $(shell if [ -n "$${GITHUB_TOKEN:-}" ]; then printf '%s' "$$GITHUB_TOKEN"; elif [ -n "$${GH_TOKEN:-}" ]; then printf '%s' "$$GH_TOKEN"; else gh auth token 2>/dev/null; fi)
+export GIT_TOKEN
 
 OPENBAO_IMAGE ?= ghcr.io/openbao/openbao:2.7.3
 SPIFFE_PLUGIN_IMAGE ?= cpar.dev/openbao/distroless-fips/spiffe-plugin:v0.0.3
@@ -37,9 +41,16 @@ terraform-init:
 kind: terraform-init
 	terraform -chdir=terraform apply -input=false -auto-approve -target=kind_cluster.this
 
+.PHONY: flux-mirror-check
+flux-mirror-check:
+	@command -v flux-mirror >/dev/null 2>&1 || flux mirror version >/dev/null 2>&1 || { \
+		echo "flux-mirror or the Flux CLI mirror plugin (flux mirror) is required" >&2; \
+		exit 1; \
+	}
+
 .PHONY: cpar-login
-cpar-login:
-	flux-mirror login -f $(FLUX_MIRROR_CONFIG) --plaintext
+cpar-login: flux-mirror-check
+	$(FLUX_MIRROR) login -f $(FLUX_MIRROR_CONFIG) --plaintext
 
 .PHONY: openbao-image
 openbao-image:
@@ -51,19 +62,19 @@ openbao-image:
 	kind load docker-image $(OPENBAO_COMPOSED_IMAGE) --name $(CLUSTER_NAME)
 
 .PHONY: cpar-secrets
-cpar-secrets:
+cpar-secrets: flux-mirror-check
 	kubectl create namespace $(OPENBAO_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace $(SPIFFE_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace $(FLUX_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace flux-operator-bootstrap --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-	@test -n "$(GIT_TOKEN)" || { echo "GIT_TOKEN, GITHUB_TOKEN or GH_TOKEN is required to sync this private repository" >&2; exit 1; }
-	kubectl -n $(FLUX_NS) create secret generic flux-system-auth \
+	@test -n "$${GIT_TOKEN}" || { echo "GIT_TOKEN, GITHUB_TOKEN or GH_TOKEN is required to sync this private repository" >&2; exit 1; }
+	@kubectl -n $(FLUX_NS) create secret generic flux-system-auth \
 		--from-literal=username=x-access-token \
-		--from-literal=password=$(GIT_TOKEN) \
+		--from-literal=password="$${GIT_TOKEN}" \
 		--dry-run=client -o yaml | kubectl apply -f - >/dev/null
-	flux-mirror secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG)
-	flux-mirror secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG)
-	flux-mirror secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)
+	$(FLUX_MIRROR) secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG)
+	$(FLUX_MIRROR) secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG)
+	$(FLUX_MIRROR) secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)
 
 .PHONY: apply
 apply: terraform-init
