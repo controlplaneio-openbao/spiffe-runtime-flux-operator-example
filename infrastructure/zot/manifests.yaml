@@ -93,8 +93,7 @@ spec:
             - name: http
               containerPort: 5000
           readinessProbe:
-            httpGet:
-              path: /v2/
+            tcpSocket:
               port: http
           volumeMounts:
             - name: config
