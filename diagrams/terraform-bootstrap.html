@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terraform installs SPIRE and Flux Operator, Flux adopts them</title>
+  <title>Terraform bootstraps OpenBao, the SPIFFE runtime and Flux Operator</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -114,10 +114,10 @@
   <div class="frame">
     <span id="dark" hidden></span>
     <label class="theme-toggle"><input type="checkbox" id="theme"><span class="track"></span><span>Dark</span></label>
-    <h1>Terraform installs SPIRE and Flux Operator, Flux adopts them</h1>
+    <h1>Terraform bootstraps OpenBao, the SPIFFE runtime and Flux Operator</h1>
 
-    <svg viewBox="16 16 952 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Terraform installs SPIRE and Flux Operator, Flux adopts them" aria-describedby="terraform-bootstrap-desc">
-      <desc id="terraform-bootstrap-desc">Terraform runs from the terraform directory of the Git repository and reads the same SPIRE and Flux Operator values files as the Flux HelmReleases. Its flux-operator-bootstrap module installs SPIRE, then Flux Operator, then applies the FluxInstance with SPIFFE mTLS enabled. Flux Operator reconciles the FluxInstance and installs the Flux controllers, which sync clusters/kind from the same repository and adopt the SPIRE and Flux Operator Helm releases.</desc>
+    <svg viewBox="16 16 952 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Terraform bootstraps OpenBao, the SPIFFE runtime and Flux Operator" aria-describedby="terraform-bootstrap-desc">
+      <desc id="terraform-bootstrap-desc">Terraform runs from the terraform directory of the Git repository and reads the same OpenBao, SPIFFE runtime and Flux Operator values files as the Flux HelmReleases. Its flux-operator-bootstrap module installs OpenBao and the SPIFFE runtime, runs the OpenBao setup Job to provision the PKI hierarchy, Kubernetes auth and the spiffe-jwt plugin, installs Flux Operator, then applies the FluxInstance with SPIFFE mTLS and the Broker API enabled. Flux Operator reconciles the FluxInstance and installs the Flux controllers, which sync clusters/kind from the same repository and adopt the OpenBao, SPIFFE runtime and Flux Operator Helm releases.</desc>
       <defs>
         <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/></marker>
         <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--link)"/></marker>
@@ -127,75 +127,82 @@
 
       <!-- ===== Arrows ===== -->
       <!-- Terraform -> Git repository -->
-      <path d="M252,128 V72 Q252,64 260,64 H432" fill="none" stroke="var(--link)" marker-end="url(#arrow-link)" stroke-width="1.2"/>
+      <path d="M92,128 V64 Q92,56 100,56 H792" fill="none" stroke="var(--link)" marker-end="url(#arrow-link)" stroke-width="1.2"/>
       <!-- Flux controllers -> Git repository -->
-      <path d="M808,320 V72 Q808,64 800,64 H584" fill="none" stroke="var(--link)" marker-end="url(#arrow-link)" stroke-width="1.2"/>
-      <!-- Terraform -> SPIRE -->
-      <path d="M328,160 H432" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M924,224 V96" fill="none" stroke="var(--link)" marker-end="url(#arrow-link)" stroke-width="1.2"/>
+      <!-- Terraform -> OpenBao -->
+      <path d="M184,160 H280" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <!-- Terraform -> SPIFFE runtime -->
+      <path d="M60,192 V256 Q60,264 68,264 H280" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
       <!-- Terraform -> Flux Operator -->
-      <path d="M268,192 V248 Q268,256 276,256 H432" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M124,128 V112 Q124,104 132,104 H620 Q628,104 628,112 V128" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
       <!-- Terraform -> FluxInstance -->
-      <path d="M236,192 V344 Q236,352 244,352 H432" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M156,192 V304 Q156,312 164,312 H612 Q620,312 620,304 V288" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
       <!-- Flux Operator -> FluxInstance -->
-      <path d="M508,288 V320" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M620,192 V224" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
       <!-- FluxInstance -> Flux controllers -->
-      <path d="M584,352 H688" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M696,256 H792" fill="none" stroke="var(--muted)" marker-end="url(#arrow)" stroke-width="1.2"/>
       <!-- Flux controllers adopt Flux Operator -->
-      <path d="M728,320 V264 Q728,256 720,256 H584" fill="none" stroke="var(--muted)" stroke-dasharray="4,3" marker-end="url(#arrow)" stroke-width="1.2"/>
-      <!-- Flux controllers adopt SPIRE -->
-      <path d="M768,320 V168 Q768,160 760,160 H584" fill="none" stroke="var(--muted)" stroke-dasharray="4,3" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <path d="M860,224 V152 H696" fill="none" stroke="var(--muted)" stroke-dasharray="4,3" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <!-- Flux controllers adopt OpenBao -->
+      <path d="M828,224 V112 H448 V160 H440" fill="none" stroke="var(--muted)" stroke-dasharray="4,3" marker-end="url(#arrow)" stroke-width="1.2"/>
+      <!-- Flux controllers adopt SPIFFE runtime -->
+      <path d="M892,288 V328 Q892,336 884,336 H372 Q364,336 364,328 V288" fill="none" stroke="var(--muted)" stroke-dasharray="4,3" marker-end="url(#arrow)" stroke-width="1.2"/>
 
       <!-- ===== Arrow labels ===== -->
       <rect x="354" y="44" width="52" height="12" rx="2" fill="var(--paper)"/>
       <text x="380" y="53" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECKOUT</text>
-      <rect x="620" y="44" width="32" height="12" rx="2" fill="var(--paper)"/>
-      <text x="636" y="53" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PULL</text>
-      <rect x="350" y="140" width="60" height="12" rx="2" fill="var(--paper)"/>
-      <text x="380" y="149" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">1 INSTALL</text>
-      <rect x="350" y="236" width="60" height="12" rx="2" fill="var(--paper)"/>
-      <text x="380" y="245" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">2 INSTALL</text>
-      <rect x="356" y="332" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="380" y="341" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">3 APPLY</text>
-      <rect x="512" y="298" width="60" height="12" rx="2" fill="var(--paper)"/>
-      <text x="516" y="307" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.08em">RECONCILE</text>
-      <rect x="612" y="332" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="636" y="341" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INSTALL</text>
-      <rect x="618" y="236" width="36" height="12" rx="2" fill="var(--paper)"/>
-      <text x="636" y="245" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ADOPT</text>
-      <rect x="618" y="140" width="36" height="12" rx="2" fill="var(--paper)"/>
-      <text x="636" y="149" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ADOPT</text>
+      <rect x="932" y="150" width="32" height="12" rx="2" fill="var(--paper)"/>
+      <text x="936" y="159" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.08em">PULL</text>
+      <rect x="200" y="148" width="60" height="12" rx="2" fill="var(--paper)"/>
+      <text x="230" y="157" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INSTALL</text>
+      <rect x="140" y="252" width="60" height="12" rx="2" fill="var(--paper)"/>
+      <text x="170" y="261" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INSTALL</text>
+      <rect x="350" y="92" width="60" height="12" rx="2" fill="var(--paper)"/>
+      <text x="380" y="101" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INSTALL</text>
+      <rect x="360" y="300" width="48" height="12" rx="2" fill="var(--paper)"/>
+      <text x="384" y="309" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APPLY</text>
+      <rect x="628" y="202" width="60" height="12" rx="2" fill="var(--paper)"/>
+      <text x="632" y="211" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.08em">RECONCILE</text>
+      <rect x="716" y="244" width="60" height="12" rx="2" fill="var(--paper)"/>
+      <text x="746" y="253" fill="var(--muted)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INSTALL</text>
 
       <!-- ===== Nodes ===== -->
       <!-- Git repository -->
-      <rect x="432" y="32" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="432" y="32" width="152" height="64" rx="6" fill="rgba(var(--ink-rgb),0.06)" stroke="rgba(var(--ink-rgb),0.28)" stroke-width="1"/>
-      <text x="508" y="62" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Git repository</text>
-      <text x="508" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">terraform/ · clusters/kind</text>
+      <rect x="800" y="32" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="800" y="32" width="152" height="64" rx="6" fill="rgba(var(--ink-rgb),0.06)" stroke="rgba(var(--ink-rgb),0.28)" stroke-width="1"/>
+      <text x="876" y="62" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Git repository</text>
+      <text x="876" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">terraform/ · clusters/kind</text>
       <!-- Terraform -->
-      <rect x="176" y="128" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="176" y="128" width="152" height="64" rx="6" fill="rgba(var(--accent-rgb),0.08)" stroke="var(--accent)" stroke-width="1"/>
-      <text x="252" y="158" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Terraform</text>
-      <text x="252" y="174" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">flux-operator-bootstrap</text>
-      <!-- SPIRE -->
-      <rect x="432" y="128" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="432" y="128" width="152" height="64" rx="6" fill="rgba(var(--ink-rgb),0.06)" stroke="rgba(var(--ink-rgb),0.28)" stroke-width="1"/>
-      <text x="508" y="158" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">SPIRE</text>
-      <text x="508" y="174" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">server · agent · CSI</text>
+      <rect x="32" y="128" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="32" y="128" width="152" height="64" rx="6" fill="rgba(var(--accent-rgb),0.08)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="108" y="158" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Terraform</text>
+      <text x="108" y="174" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">flux-operator-bootstrap</text>
+      <!-- OpenBao -->
+      <rect x="288" y="128" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="288" y="128" width="152" height="64" rx="6" fill="rgba(var(--ink-rgb),0.06)" stroke="rgba(var(--ink-rgb),0.28)" stroke-width="1"/>
+      <text x="364" y="158" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">OpenBao</text>
+      <text x="364" y="174" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">PKI · auth · spiffe-jwt</text>
+      <!-- SPIFFE runtime -->
+      <rect x="288" y="224" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="288" y="224" width="152" height="64" rx="6" fill="rgba(var(--ink-rgb),0.06)" stroke="rgba(var(--ink-rgb),0.28)" stroke-width="1"/>
+      <text x="364" y="254" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">SPIFFE runtime</text>
+      <text x="364" y="270" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">agent · broker · OIDC</text>
       <!-- Flux Operator -->
-      <rect x="432" y="224" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="432" y="224" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="508" y="254" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Flux Operator</text>
-      <text x="508" y="270" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">SVID via CSI</text>
+      <rect x="544" y="128" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="544" y="128" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="620" y="158" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Flux Operator</text>
+      <text x="620" y="174" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">mTLS · Broker API</text>
       <!-- FluxInstance -->
-      <rect x="432" y="320" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="432" y="320" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="508" y="350" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">FluxInstance</text>
-      <text x="508" y="366" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">spec.spiffe.mtls</text>
+      <rect x="544" y="224" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="544" y="224" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="620" y="254" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">FluxInstance</text>
+      <text x="620" y="270" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">spec.spiffe.mtls</text>
       <!-- Flux controllers -->
-      <rect x="688" y="320" width="152" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="688" y="320" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="764" y="350" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Flux controllers</text>
-      <text x="764" y="366" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">mTLS between them</text>
+      <rect x="800" y="224" width="152" height="64" rx="6" fill="var(--paper)"/>
+      <rect x="800" y="224" width="152" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="876" y="254" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Flux controllers</text>
+      <text x="876" y="270" fill="var(--muted)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">mTLS between them</text>
 
       <!-- ===== Legend ===== -->
       <line x1="32" y1="416" x2="952" y2="416" stroke="rgba(var(--ink-rgb),0.10)" stroke-width="0.8"/>

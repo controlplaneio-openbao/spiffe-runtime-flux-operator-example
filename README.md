@@ -30,6 +30,11 @@ demo apps.
 - Envoy Gateway fronts the Flux Web UI, the notification Receiver and the apps.
 - Zot validates the JWT-SVID through the SPIFFE runtime OIDC discovery service.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/mtls-artifacts-dark.png">
+  <img alt="Flux artifacts and events over SPIFFE mTLS" src="diagrams/mtls-artifacts.png">
+</picture>
+
 ## Requirements
 
 Docker, kind, Terraform, kubectl, the Flux CLI and `flux-mirror`.
@@ -56,6 +61,11 @@ The OpenBao setup Job provisions the PKI hierarchy, Kubernetes auth, the
 `spiffe-jwt` plugin and the agent policy. It waits for OpenBao to become
 reachable before configuring it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/terraform-bootstrap-dark.png">
+  <img alt="Terraform bootstraps OpenBao, the SPIFFE runtime and Flux Operator" src="diagrams/terraform-bootstrap.png">
+</picture>
+
 The default local flow uses `flux-mirror.local.yaml` and `CPAR_TOKEN`. CI uses
 `flux-mirror.ci.yaml` with GitHub Actions OIDC. Flux also needs to sync this
 private example repository, so the Makefile reads `GITHUB_TOKEN`, `GH_TOKEN` or
@@ -70,6 +80,11 @@ kubectl -n envoy-gateway-system port-forward svc/envoy 8080:80
 - Flux Web UI: <http://flux.localhost:8080>
 - Frontend app: <http://frontend.localhost:8080>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/mtls-ingress-dark.png">
+  <img alt="Envoy Gateway routes HTTP to Flux and apps over SPIFFE mTLS" src="diagrams/mtls-ingress.png">
+</picture>
+
 ## Object identity with Zot
 
 `ResourceSetInputProvider/zot-tags` uses a ServiceAccount annotated with the
@@ -82,6 +97,17 @@ access to the mirrored `stefanprodan/podinfo` repository.
 ```shell
 kubectl -n flux-system get resourcesetinputprovider zot-tags -o yaml
 ```
+
+## Apps and tenancy
+
+Each directory under `apps/` becomes a restricted namespace. The app workloads
+get their own SPIFFE identities, and Envoy calls the frontend with its stable
+SPIFFE ID.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/apps-tenancy-dark.png">
+  <img alt="Each app gets its own restricted namespace" src="diagrams/apps-tenancy.png">
+</picture>
 
 ## End-to-end test
 
