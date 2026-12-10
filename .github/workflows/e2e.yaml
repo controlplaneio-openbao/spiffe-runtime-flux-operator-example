@@ -3,6 +3,10 @@ name: e2e
 on:
   pull_request:
   workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: 0 5 * * 1 # 5am on mondays
 
 permissions:
   contents: read
