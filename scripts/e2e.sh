@@ -28,6 +28,12 @@ status_loop() {
     echo "[status $(date -u +%H:%M:%S)] not-ready pods"
     kubectl get pods -A --no-headers 2>/dev/null \
       | awk '$4 != "Running" && $4 != "Completed"' | head -20 || true
+    echo "[status $(date -u +%H:%M:%S)] pending pod scheduling reasons"
+    kubectl get pods -A --field-selector=status.phase=Pending --no-headers 2>/dev/null \
+      -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,REASON:.status.conditions[?(@.type=="PodScheduled")].reason,MESSAGE:.status.conditions[?(@.type=="PodScheduled")].message' \
+      | head -10 || true
+    kubectl get events -A --field-selector=reason=FailedScheduling --sort-by=.lastTimestamp 2>/dev/null \
+      | tail -5 || true
     echo "[status $(date -u +%H:%M:%S)] not-ready Flux objects"
     kubectl get kustomizations -A --no-headers \
       -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason,MESSAGE:.status.conditions[?(@.type=="Ready")].message' 2>/dev/null \
