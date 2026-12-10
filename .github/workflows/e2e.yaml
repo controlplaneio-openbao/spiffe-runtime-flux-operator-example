@@ -29,9 +29,6 @@ jobs:
       - name: Set up flux-mirror
         uses: fluxcd/flux-mirror/actions/setup@5ac513aec160a794b40db9bdb6a98c34227196a8 # v0.17.0
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
       - name: Run end-to-end test
         env:
           FLUX_MIRROR_CONFIG: flux-mirror.ci.yaml
