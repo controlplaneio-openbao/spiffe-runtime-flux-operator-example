@@ -24,9 +24,17 @@ export TF_VAR_receiver_token := $(RECEIVER_TOKEN)
 .PHONY: bootstrap
 bootstrap: kind cpar-login openbao-image cpar-secrets apply
 
+.PHONY: terraform-init
+terraform-init:
+	@for i in 1 2 3; do \
+		terraform -chdir=terraform init -input=false && exit 0; \
+		echo "Terraform init failed; retrying ($$i/3)" >&2; \
+		sleep 15; \
+	done; \
+	exit 1
+
 .PHONY: kind
-kind:
-	terraform -chdir=terraform init -input=false
+kind: terraform-init
 	terraform -chdir=terraform apply -input=false -auto-approve -target=kind_cluster.this
 
 .PHONY: cpar-login
@@ -58,7 +66,7 @@ cpar-secrets:
 	flux-mirror secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)
 
 .PHONY: apply
-apply:
+apply: terraform-init
 	terraform -chdir=terraform apply -input=false -auto-approve
 
 .PHONY: e2e
