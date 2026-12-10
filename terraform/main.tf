@@ -1,7 +1,6 @@
 module "flux_operator_bootstrap" {
-  # The Terraform Registry is returning 502 for this module; pin the released
-  # tag directly until the registry recovers.
-  source     = "git::https://github.com/controlplaneio-fluxcd/terraform-kubernetes-flux-operator-bootstrap.git?ref=v0.11.0"
+  source     = "controlplaneio-fluxcd/flux-operator-bootstrap/kubernetes"
+  version    = "0.11.0"
   depends_on = [kind_cluster.this]
 
   bootstrap_namespace        = "flux-operator-bootstrap"
