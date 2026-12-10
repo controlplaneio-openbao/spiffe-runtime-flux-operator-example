@@ -56,7 +56,7 @@ module "flux_operator_bootstrap" {
     }
 
     operator_chart = {
-      version     = "0.62.0"
+      version     = "0.x"
       values_yaml = file("${path.root}/../clusters/kind/flux-system/flux-operator-values.yaml")
     }
   }
