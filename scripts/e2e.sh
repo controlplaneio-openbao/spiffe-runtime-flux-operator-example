@@ -96,7 +96,12 @@ cleanup() {
     kubectl -n "${FLUX_NS}" describe kustomization/zot || true
     kubectl -n "${FLUX_NS}" get resourcesetinputproviders -o yaml || true
     kubectl -n "${ZOT_NS}" describe deployment/zot || true
-    kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
+    for pod in $(kubectl get pods -A --field-selector=status.phase=Pending -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\n"}{end}'); do
+      ns="${pod%%/*}"; name="${pod#*/}"
+      kubectl -n "${ns}" describe pod "${name}" || true
+    done
+    kubectl -n envoy-gateway-system get deployment -o yaml || true
+    kubectl get events -A --sort-by=.lastTimestamp | tail -60 || true
     kubectl -n flux-operator-bootstrap logs job/flux-operator-bootstrap --tail=200 || true
     kubectl -n "${OPENBAO_NS}" logs job/openbao-setup --tail=120 || true
     kubectl -n "${FLUX_NS}" logs deploy/flux-operator --tail=200 || true

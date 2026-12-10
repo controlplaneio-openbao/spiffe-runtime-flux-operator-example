@@ -73,3 +73,10 @@ brokers:
             plural: resourcesetinputproviders
           - group: source.toolkit.fluxcd.io
             plural: ocirepositories
+  - id: spiffe://example.org/ns/flux-system/Deployment/source-controller
+    impersonationRules:
+      - name: zot-seed
+        namespace: flux-system
+        resources:
+          - group: source.toolkit.fluxcd.io
+            plural: ocirepositories
