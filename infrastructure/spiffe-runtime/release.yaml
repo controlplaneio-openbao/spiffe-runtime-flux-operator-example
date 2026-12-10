@@ -1,0 +1,30 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: spiffe-runtime
+  namespace: spiffe-system
+spec:
+  interval: 1h
+  url: oci://cpar.dev/openbao/charts/spiffe-runtime
+  ref:
+    tag: "0.0.3"
+  secretRef:
+    name: cpar-pull
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spiffe-runtime
+  namespace: spiffe-system
+spec:
+  interval: 1h
+  releaseName: spiffe-runtime
+  serviceAccountName: flux
+  chartRef:
+    kind: OCIRepository
+    name: spiffe-runtime
+    namespace: spiffe-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: spiffe-runtime-values
+      valuesKey: values.yaml

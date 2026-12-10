@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zot-config
+  namespace: zot
+data:
+  config.json: |
+    {
+      "distSpecVersion": "1.1.1",
+      "storage": {
+        "rootDirectory": "/var/lib/zot"
+      },
+      "http": {
+        "address": "0.0.0.0",
+        "port": 5000,
+        "compat": ["docker2s2"],
+        "auth": {
+          "bearer": {
+            "realm": "http://zot.zot.svc:5000/zot/auth/token",
+            "service": "zot.zot.svc:5000",
+            "oidc": [
+              {
+                "issuer": "http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080",
+                "audiences": ["zot-registry"]
+              }
+            ]
+          }
+        },
+        "accessControl": {
+          "repositories": {
+            "stefanprodan/podinfo": {
+              "policies": [
+                {
+                  "users": [
+                    "http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080/spiffe://example.org/ns/flux-system/ResourceSetInputProvider/zot-tags"
+                  ],
+                  "actions": ["read"]
+                }
+              ],
+              "defaultPolicy": []
+            }
+          }
+        }
+      },
+      "extensions": {
+        "sync": {
+          "enable": true,
+          "registries": [
+            {
+              "urls": ["https://ghcr.io"],
+              "onDemand": true,
+              "tlsVerify": true
+            }
+          ]
+        }
+      },
+      "log": {
+        "level": "debug"
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zot
+  namespace: zot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zot
+  template:
+    metadata:
+      labels:
+        app: zot
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: zot
+          image: ghcr.io/project-zot/zot-linux-amd64:v2.1.22
+          args: ["serve", "/etc/zot/config.json"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /v2/
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/zot
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/zot
+      volumes:
+        - name: config
+          configMap:
+            name: zot-config
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zot
+  namespace: zot
+spec:
+  selector:
+    app: zot
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http

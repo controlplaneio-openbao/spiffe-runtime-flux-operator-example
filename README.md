@@ -1,2 +1,109 @@
-# spiffe-runtime-flux-operator-example
-Zero-trust GitOps with ControlPlane Enterprise for SPIFFE: mTLS between the Flux controllers, Envoy Gateway and the Flux Operator Web UI, and Flux object identity through the SPIFFE Broker API
+# ControlPlane Enterprise for SPIFFE with Flux Operator
+
+Zero-trust GitOps with OpenBao-backed SPIFFE identities: mTLS between the Flux
+controllers, Envoy Gateway, the Flux Web UI and workloads, plus Flux object
+identity through the SPIFFE Broker API when Flux talks to Zot.
+
+This is a runnable example of the ControlPlane Enterprise for SPIFFE product.
+It uses the Enterprise SPIFFE runtime artifacts (agent, OpenBao plugin, Helm
+chart). Everything else is upstream: OpenBao, Flux, Envoy Gateway, Zot and the
+demo apps.
+
+## What it demonstrates
+
+- **Workload API**: Flux controllers, flux-operator, Envoy and the apps fetch
+  their X.509-SVIDs from the agent over the CSI-mounted socket.
+- **SPIFFE mTLS**: Flux controllers authenticate each other and the Web UI;
+  Envoy authenticates to Flux and the apps; the apps authenticate each other.
+- **SDS**: Envoy Gateway fetches its client SVID and the trust bundle from the
+  agent's SDS endpoint.
+- **Broker API**: flux-operator fetches a JWT-SVID for a
+  `ResourceSetInputProvider` object and uses it to read repository tags from Zot.
+
+## Architecture
+
+- OpenBao is bootstrapped with a dev-mode Enterprise chart. It holds the PKI
+  hierarchy and the `spiffe-jwt` plugin.
+- The SPIFFE runtime agent runs as a DaemonSet, serves the Workload API, SDS and
+  the Broker API, and signs workload SVIDs through OpenBao.
+- Flux Operator and the Flux controllers run with SPIFFE mTLS enabled.
+- Envoy Gateway fronts the Flux Web UI, the notification Receiver and the apps.
+- Zot validates the JWT-SVID through the SPIFFE runtime OIDC discovery service.
+
+## Requirements
+
+Docker, kind, Terraform, kubectl, Helm and the Flux CLI with `flux mirror`.
+For local runs you also need a CPAR token with pull access to:
+
+- `openbao/distroless-fips/spiffe-agent`
+- `openbao/distroless-fips/spiffe-plugin`
+- `openbao/charts/spiffe-runtime`
+
+## Bootstrap
+
+```shell
+export CPAR_TOKEN=...
+make bootstrap
+```
+
+The Makefile creates the kind cluster, composes a local OpenBao image with the
+SPIFFE JWT plugin, creates the CPAR pull Secrets, and runs the Terraform
+bootstrap. Terraform installs OpenBao, the SPIFFE runtime chart and Flux
+Operator, then applies the `FluxInstance`.
+
+The OpenBao setup Job provisions the PKI hierarchy, Kubernetes auth, the
+`spiffe-jwt` plugin and the agent policy. It waits for OpenBao to become
+reachable before configuring it.
+
+The default local flow uses `flux-mirror.local.yaml` and `CPAR_TOKEN`. CI uses
+`flux-mirror.ci.yaml` with GitHub Actions OIDC.
+
+Forward Envoy to open the example:
+
+```shell
+kubectl -n envoy-gateway-system port-forward svc/envoy 8080:80
+```
+
+- Flux Web UI: <http://flux.localhost:8080>
+- Frontend app: <http://frontend.localhost:8080>
+
+## Object identity with Zot
+
+`ResourceSetInputProvider/zot-tags` uses a ServiceAccount annotated with the
+SPIFFE credential provider. flux-operator asks the Broker API for a JWT-SVID
+whose subject is the RSIP object, then presents it to Zot with audience
+`zot-registry`. Zot verifies the token against
+`http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080` and allows read
+access to the mirrored `stefanprodan/podinfo` repository.
+
+```shell
+kubectl -n flux-system get resourcesetinputprovider zot-tags -o yaml
+```
+
+## End-to-end test
+
+```shell
+make e2e
+```
+
+The script bootstraps the example and checks the Workload API, SPIFFE mTLS
+through Envoy, SDS and the Broker API-backed Zot access. It destroys the
+cluster unless `KEEP_CLUSTER=true`.
+
+## Layout
+
+```text
+terraform/                 kind cluster and Flux Operator bootstrap
+clusters/kind/             FluxInstance, infrastructure and apps
+infrastructure/openbao/    Enterprise OpenBao chart values and setup Job
+infrastructure/spiffe-runtime/  SPIFFE runtime values and HelmRelease
+infrastructure/envoy-gateway/   Envoy Gateway HelmRelease
+infrastructure/gateway/    Gateway, routes and BackendTLSPolicies
+infrastructure/zot/        Zot, its config and the object-identity RSIP
+apps/                      podinfo frontend and backend
+scripts/e2e.sh             end-to-end checks
+```
+
+The OpenBao setup is intentionally disposable: dev mode keeps the example
+simple. Production deployments use persistent storage, unseal and durable
+OpenBao configuration.

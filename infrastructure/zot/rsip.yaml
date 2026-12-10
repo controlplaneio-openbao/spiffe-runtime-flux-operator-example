@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: zot-puller
+  namespace: flux-system
+  annotations:
+    credential.auth.fluxcd.io/provider: spiffe
+    credential.auth.fluxcd.io/type: jwt
+    credential.auth.fluxcd.io/audiences: zot-registry
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: zot-tags
+  namespace: flux-system
+spec:
+  type: OCIArtifactTag
+  insecure: true
+  serviceAccountName: zot-puller
+  url: oci://zot.zot.svc:5000/stefanprodan/podinfo

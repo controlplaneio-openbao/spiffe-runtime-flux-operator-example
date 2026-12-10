@@ -1,0 +1,68 @@
+fullnameOverride: spiffe-runtime
+
+imagePullSecrets:
+  - name: cpar-pull
+
+bao:
+  addr: http://openbao.openbao.svc:8200
+  auth:
+    mountPath: kubernetes
+    tokenAudience: openbao
+    role: agent
+  pki:
+    mount: pki-int
+    bundleMount: pki-svid
+    role: workload
+
+trustDomain: example.org
+
+spiffeIDs:
+  # Flux controllers and flux-operator.
+  - name: flux-system
+    pathTemplate: "ns/{{ ref.namespace }}/{{ ref.kind }}/{{ ref.name }}"
+    selectors:
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: Deployment
+          k8s.spiffe.openbao.controlplane.io/namespace: flux-system
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: ResourceSetInputProvider
+          k8s.spiffe.openbao.controlplane.io/namespace: flux-system
+
+  # Envoy Gateway proxy. Every Deployment in the namespace gets the same
+  # stable endpoint identity; only the proxy mounts the Workload API socket.
+  - name: envoy
+    pathTemplate: "ns/envoy-gateway-system/envoy"
+    selectors:
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: Deployment
+          k8s.spiffe.openbao.controlplane.io/namespace: envoy-gateway-system
+
+  # App workloads.
+  - name: apps
+    pathTemplate: "ns/{{ ref.namespace }}/{{ ref.kind }}/{{ ref.name }}"
+    selectors:
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: Deployment
+          k8s.spiffe.openbao.controlplane.io/namespace: frontend
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: Deployment
+          k8s.spiffe.openbao.controlplane.io/namespace: backend
+
+agent:
+  sds:
+    enabled: true
+  brokerEndpoint:
+    tcp:
+      enabled: true
+    allowedResources:
+      - group: fluxcd.controlplane.io
+        plural: resourcesetinputproviders
+
+brokers:
+  - id: spiffe://example.org/ns/flux-system/Deployment/flux-operator
+    impersonationRules:
+      - name: zot-rsip
+        namespace: flux-system
+        resources:
+          - group: fluxcd.controlplane.io
+            plural: resourcesetinputproviders

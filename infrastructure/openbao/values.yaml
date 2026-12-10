@@ -1,0 +1,29 @@
+# Local demonstration OpenBao image: the Enterprise chart with an upstream
+# OpenBao image plus the SPIFFE JWT plugin baked in. Dev mode keeps the example
+# disposable; production deployments use persistent storage and unseal.
+global:
+  tlsDisable: true
+
+server:
+  image:
+    registry: localhost
+    repository: openbao-spiffe-runtime
+    tag: dev
+    pullPolicy: IfNotPresent
+  dev:
+    enabled: true
+    devRootToken: root
+  extraArgs: "-dev-plugin-dir=/openbao/plugins"
+  authDelegator:
+    enabled: true
+  readinessProbe:
+    enabled: true
+
+injector:
+  enabled: false
+
+csi:
+  enabled: false
+
+ui:
+  enabled: false

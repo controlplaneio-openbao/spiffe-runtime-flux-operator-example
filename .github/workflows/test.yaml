@@ -1,0 +1,35 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Flux CLI
+        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        with:
+          plugins: schema
+      - name: Validate manifests
+        uses: fluxcd/flux-schema/actions/validate@f4ef1813dc8e5388c0f56bc16d7fe16ecfc0e023 # v0.18.0
+        with:
+          path: '.'
+          config: '.fluxschema.yml'
+      - name: Validate API versions
+        run: |
+          flux migrate -f . --yes
+          if [[ $(git diff --stat) != '' ]]; then
+            git --no-pager diff
+            echo 'deprecated API versions found, run flux migrate and commit changes'
+            exit 1
+          fi

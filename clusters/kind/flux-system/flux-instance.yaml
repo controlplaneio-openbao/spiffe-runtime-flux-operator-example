@@ -1,0 +1,59 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: FluxInstance
+metadata:
+  name: flux
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "1h"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  distribution:
+    version: "2.10.0"
+    registry: "ghcr.io/fluxcd"
+  components:
+    - source-controller
+    - kustomize-controller
+    - helm-controller
+    - notification-controller
+    - image-reflector-controller
+    - image-automation-controller
+    - source-watcher
+  cluster:
+    type: kubernetes
+    size: medium
+    multitenant: true
+    networkPolicy: true
+    domain: "cluster.local"
+  spiffe:
+    workloadAPI:
+      endpoint: "unix:///spiffe-workload-api/agent.sock"
+      csiDriver: "csi.spiffe.io"
+    brokerAPI:
+      endpoint: "dns:///spiffe-runtime-broker.spiffe-system.svc:8443"
+      ids:
+        - "spiffe://example.org/broker-endpoint"
+    mtls:
+      enabled: true
+      componentIDTemplate: "spiffe://example.org/ns/flux-system/Deployment/{component}"
+      receivers:
+        - "spiffe://example.org/ns/envoy-gateway-system/envoy"
+      extraArtifactServers:
+        - "spiffe://example.org/ns/envoy-gateway-system/envoy"
+        - "spiffe://example.org/ns/frontend/Deployment/podinfo"
+  sync:
+    kind: GitRepository
+    url: "https://github.com/controlplaneio-openbao/spiffe-runtime-flux-operator-example.git"
+    ref: "${git_ref}"
+    path: "clusters/kind"
+  kustomize:
+    patches:
+      - target:
+          kind: Kustomization
+          name: flux-system
+        patch: |
+          - op: add
+            path: /spec/postBuild
+            value:
+              substituteFrom:
+                - kind: ConfigMap
+                  name: flux-runtime-info

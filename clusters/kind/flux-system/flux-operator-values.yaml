@@ -1,0 +1,21 @@
+# Shared by the Terraform bootstrap and the flux-operator HelmRelease.
+multitenancy:
+  enabled: true
+spiffe:
+  workloadAPI:
+    endpoint: "unix:///spiffe-workload-api/agent.sock"
+    csiDriver: "csi.spiffe.io"
+  brokerAPI:
+    endpoint: "dns:///spiffe-runtime-broker.spiffe-system.svc:8443"
+    ids:
+      - "spiffe://example.org/broker-endpoint"
+web:
+  authorizedClientSPIFFEIDs:
+    - "spiffe://example.org/ns/envoy-gateway-system/envoy"
+  config:
+    authentication:
+      type: Anonymous
+      anonymous:
+        username: demo
+        groups:
+          - flux-admin
