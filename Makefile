@@ -11,7 +11,7 @@ RECEIVER_TOKEN ?= $(shell openssl rand -hex 16)
 GIT_REF ?= refs/heads/$(shell git branch --show-current)
 
 OPENBAO_IMAGE ?= ghcr.io/openbao/openbao:2.7.3
-SPIFFE_PLUGIN_IMAGE ?= cpar.dev/openbao/distroless-fips/spiffe-plugin:0.0.3
+SPIFFE_PLUGIN_IMAGE ?= cpar.dev/openbao/distroless-fips/spiffe-plugin:v0.0.3
 OPENBAO_COMPOSED_IMAGE ?= localhost/openbao-spiffe-runtime:dev
 
 export TF_VAR_cluster_name := $(CLUSTER_NAME)
