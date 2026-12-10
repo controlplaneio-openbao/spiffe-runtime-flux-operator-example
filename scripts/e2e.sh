@@ -31,6 +31,7 @@ cleanup() {
     kubectl get pods -A -o wide || true
     kubectl -n "${FLUX_NS}" get fluxinstance/flux -o yaml || true
     kubectl get kustomizations,helmreleases,ocirepositories -A || true
+    kubectl -n flux-operator-bootstrap logs job/flux-operator-bootstrap --tail=200 || true
     kubectl -n "${OPENBAO_NS}" logs job/openbao-setup --tail=120 || true
     kubectl -n "${SPIFFE_NS}" logs ds/spiffe-runtime-agent --tail=120 || true
     kubectl -n "${ZOT_NS}" logs deploy/zot --tail=120 || true

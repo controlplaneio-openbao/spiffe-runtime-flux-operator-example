@@ -7,7 +7,7 @@ module "flux_operator_bootstrap" {
   bootstrap_namespace        = "flux-operator-bootstrap"
   create_bootstrap_namespace = false
   revision                   = var.revision
-  debug_on_failure           = var.debug_on_failure
+  debug_on_failure           = true
 
   job = {
     registry_credentials_secret = {
