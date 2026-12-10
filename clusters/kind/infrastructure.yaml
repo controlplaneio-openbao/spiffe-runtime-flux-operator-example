@@ -21,6 +21,10 @@ spec:
     - component: zot
       namespace: zot
       dependsOn: [spiffe-runtime]
+      # The object-identity ResourceSetInputProvider is a Flux Operator CR;
+      # do not make the Zot Kustomization wait on its custom status. The e2e
+      # checks the RSIP directly after the apps are ready.
+      wait: false
   resourcesTemplate: |
     <<- if hasKey inputs "namespace" >>
     apiVersion: v1
@@ -69,4 +73,8 @@ spec:
         name: flux-system
       path: ./infrastructure/<< inputs.component >>
       prune: true
+      <<- if hasKey inputs "wait" >>
+      wait: << inputs.wait >>
+      <<- else >>
       wait: true
+      <<- end >>
