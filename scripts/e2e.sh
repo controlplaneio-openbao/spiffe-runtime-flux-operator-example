@@ -116,7 +116,7 @@ for bin in terraform kubectl docker kind curl flux flux-mirror; do
 done
 
 log "Bootstrapping the example"
-make -C "${ROOT_DIR}" bootstrap
+timeout 12m make -C "${ROOT_DIR}" bootstrap
 
 status_loop &
 STATUS_PID=$!
