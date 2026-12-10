@@ -99,11 +99,11 @@ reachable before configuring it.
 </picture>
 
 The token/OIDC flow uses `flux-mirror.local.yaml` and `CPAR_TOKEN` locally, and
-`flux-mirror.ci.yaml` with GitHub Actions OIDC in CI. The e2e workflow also
-accepts a `CPAR_DOCKERCONFIG` repository secret; when set, it writes that
-dockerconfigjson to a file and uses the same path. Flux needs to sync this
-private example repository, so the Makefile reads `GITHUB_TOKEN`, `GH_TOKEN` or
-the `gh` CLI login and stores it in the `flux-system-auth` Secret.
+`flux-mirror.ci.yaml` with GitHub Actions OIDC in CI. CI runs `flux-mirror
+login`, and the Makefile copies the resulting Docker config into
+`.cpar-docker/config.json` for the image build and pull Secrets. Flux needs to
+sync this private example repository, so the Makefile reads `GITHUB_TOKEN`,
+`GH_TOKEN` or the `gh` CLI login and stores it in the `flux-system-auth` Secret.
 
 Forward Envoy to open the example:
 

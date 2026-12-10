@@ -12,8 +12,6 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      CPAR_DOCKERCONFIG: ${{ secrets.CPAR_DOCKERCONFIG != '' && format('{0}/cpar-dockerconfig.json', github.workspace) || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,14 +29,6 @@ jobs:
 
       - name: Set up flux-mirror
         uses: fluxcd/flux-mirror/actions/setup@5ac513aec160a794b40db9bdb6a98c34227196a8 # v0.17.0
-
-      - name: Materialize CPAR docker config
-        if: env.CPAR_DOCKERCONFIG != ''
-        env:
-          CPAR_DOCKERCONFIG_CONTENT: ${{ secrets.CPAR_DOCKERCONFIG }}
-        run: |
-          umask 077
-          printf '%s' "$CPAR_DOCKERCONFIG_CONTENT" > "$CPAR_DOCKERCONFIG"
 
       - name: Run end-to-end test
         env:

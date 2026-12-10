@@ -11,7 +11,7 @@ FLUX_MIRROR_CONFIG ?= flux-mirror.local.yaml
 # set, it replaces the flux-mirror login/secret flow for pull access.
 CPAR_DOCKERCONFIG ?=
 CPAR_DOCKER_CONFIG_DIR ?= $(CURDIR)/.cpar-docker
-CPAR_DOCKER_ENV := $(if $(CPAR_DOCKERCONFIG),DOCKER_CONFIG="$(CPAR_DOCKER_CONFIG_DIR)",)
+CPAR_DOCKER_ENV := DOCKER_CONFIG="$(CPAR_DOCKER_CONFIG_DIR)"
 # Use the standalone binary when present, otherwise the Flux CLI plugin
 # installed as `flux mirror`.
 FLUX_MIRROR ?= $(shell if command -v flux-mirror >/dev/null 2>&1; then printf '%s' 'flux-mirror'; elif flux mirror version >/dev/null 2>&1; then printf '%s' 'flux mirror'; else printf '%s' 'flux-mirror'; fi)
@@ -56,15 +56,18 @@ flux-mirror-check:
 
 .PHONY: cpar-login
 cpar-login: flux-mirror-check
-	@if [ -n "$(CPAR_DOCKERCONFIG)" ]; then \
+	@mkdir -p "$(CPAR_DOCKER_CONFIG_DIR)"; \
+	if [ -n "$(CPAR_DOCKERCONFIG)" ]; then \
 		test -r "$(CPAR_DOCKERCONFIG)" || { echo "CPAR_DOCKERCONFIG is not readable: $(CPAR_DOCKERCONFIG)" >&2; exit 1; }; \
-		mkdir -p "$(CPAR_DOCKER_CONFIG_DIR)"; \
 		cp "$(CPAR_DOCKERCONFIG)" "$(CPAR_DOCKER_CONFIG_DIR)/config.json"; \
-		chmod 700 "$(CPAR_DOCKER_CONFIG_DIR)"; \
-		chmod 600 "$(CPAR_DOCKER_CONFIG_DIR)/config.json"; \
 	else \
 		$(FLUX_MIRROR) login -f $(FLUX_MIRROR_CONFIG) --plaintext; \
-	fi
+		login_config="$${DOCKER_CONFIG:-$$HOME/.docker}/config.json"; \
+		test -r "$$login_config" || { echo "flux-mirror login did not create $$login_config" >&2; exit 1; }; \
+		cp "$$login_config" "$(CPAR_DOCKER_CONFIG_DIR)/config.json"; \
+	fi; \
+	chmod 700 "$(CPAR_DOCKER_CONFIG_DIR)"; \
+	chmod 600 "$(CPAR_DOCKER_CONFIG_DIR)/config.json"
 
 .PHONY: openbao-image
 openbao-image:
@@ -86,18 +89,13 @@ cpar-secrets: flux-mirror-check
 		--from-literal=username=x-access-token \
 		--from-literal=password="$${GIT_TOKEN}" \
 		--dry-run=client -o yaml | kubectl apply -f - >/dev/null
-	@if [ -n "$(CPAR_DOCKERCONFIG)" ]; then \
-		for ns in $(OPENBAO_NS) $(SPIFFE_NS) flux-operator-bootstrap; do \
-			kubectl -n "$$ns" create secret generic cpar-pull \
-				--type=kubernetes.io/dockerconfigjson \
-				--from-file=.dockerconfigjson="$(CPAR_DOCKERCONFIG)" \
-				--dry-run=client -o yaml | kubectl apply -f - >/dev/null; \
-		done; \
-	else \
-		$(FLUX_MIRROR) secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG); \
-		$(FLUX_MIRROR) secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG); \
-		$(FLUX_MIRROR) secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG); \
-	fi
+	@test -r "$(CPAR_DOCKER_CONFIG_DIR)/config.json" || { echo "run make cpar-login first" >&2; exit 1; }
+	@for ns in $(OPENBAO_NS) $(SPIFFE_NS) flux-operator-bootstrap; do \
+		kubectl -n "$$ns" create secret generic cpar-pull \
+			--type=kubernetes.io/dockerconfigjson \
+			--from-file=.dockerconfigjson="$(CPAR_DOCKER_CONFIG_DIR)/config.json" \
+			--dry-run=client -o yaml | kubectl apply -f - >/dev/null; \
+	done
 
 .PHONY: apply
 apply: terraform-init
