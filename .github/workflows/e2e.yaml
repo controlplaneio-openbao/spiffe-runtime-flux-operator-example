@@ -31,5 +31,6 @@ jobs:
 
       - name: Run end-to-end test
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FLUX_MIRROR_CONFIG: flux-mirror.ci.yaml
         run: make e2e

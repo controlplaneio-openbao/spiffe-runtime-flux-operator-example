@@ -9,6 +9,9 @@ SPIFFE_RUNTIME_VERSION ?= 0.0.3
 FLUX_MIRROR_CONFIG ?= flux-mirror.local.yaml
 RECEIVER_TOKEN ?= $(shell openssl rand -hex 16)
 GIT_REF ?= refs/heads/$(shell git branch --show-current)
+# Token used by Flux to clone this private example repository. In CI this is
+# the workflow GITHUB_TOKEN; locally it falls back to the gh CLI login.
+GIT_TOKEN ?= $(shell if [ -n "$${GITHUB_TOKEN:-}" ]; then printf '%s' "$$GITHUB_TOKEN"; elif [ -n "$${GH_TOKEN:-}" ]; then printf '%s' "$$GH_TOKEN"; else gh auth token 2>/dev/null; fi)
 
 OPENBAO_IMAGE ?= ghcr.io/openbao/openbao:2.7.3
 SPIFFE_PLUGIN_IMAGE ?= cpar.dev/openbao/distroless-fips/spiffe-plugin:v0.0.3
@@ -45,6 +48,11 @@ cpar-secrets:
 	kubectl create namespace $(SPIFFE_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace $(FLUX_NS) --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	kubectl create namespace flux-operator-bootstrap --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+	@test -n "$(GIT_TOKEN)" || { echo "GIT_TOKEN, GITHUB_TOKEN or GH_TOKEN is required to sync this private repository" >&2; exit 1; }
+	kubectl -n $(FLUX_NS) create secret generic flux-system-auth \
+		--from-literal=username=x-access-token \
+		--from-literal=password=$(GIT_TOKEN) \
+		--dry-run=client -o yaml | kubectl apply -f - >/dev/null
 	flux-mirror secret cpar-pull -n $(OPENBAO_NS) -f $(FLUX_MIRROR_CONFIG)
 	flux-mirror secret cpar-pull -n $(SPIFFE_NS) -f $(FLUX_MIRROR_CONFIG)
 	flux-mirror secret cpar-pull -n flux-operator-bootstrap -f $(FLUX_MIRROR_CONFIG)

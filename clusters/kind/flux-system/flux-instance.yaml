@@ -45,6 +45,7 @@ spec:
     url: "https://github.com/controlplaneio-openbao/spiffe-runtime-flux-operator-example.git"
     ref: "${git_ref}"
     path: "clusters/kind"
+    pullSecret: flux-system-auth
   kustomize:
     patches:
       - target:
