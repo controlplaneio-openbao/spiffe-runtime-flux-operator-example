@@ -163,6 +163,10 @@ log "Checking the FluxInstance reports mTLS and Broker API"
 [ "$(kubectl -n "${FLUX_NS}" get fluxinstance/flux -o jsonpath='{.status.spiffe.mtls.enabled}')" = "true" ] \
   || fail "FluxInstance does not report mTLS enabled"
 
+log "Waiting for the Envoy proxy"
+kubectl -n envoy-gateway-system wait --for=condition=available deployment \
+  -l app.kubernetes.io/name=envoy --timeout=5m
+
 log "Checking the Web UI through Envoy Gateway over SPIFFE mTLS"
 port_forward envoy-gateway-system envoy 8080 80
 for _ in $(seq 1 30); do
