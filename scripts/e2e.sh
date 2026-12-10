@@ -36,8 +36,10 @@ cleanup() {
     kubectl -n "${ZOT_NS}" describe deployment/zot || true
     kubectl -n flux-operator-bootstrap logs job/flux-operator-bootstrap --tail=200 || true
     kubectl -n "${OPENBAO_NS}" logs job/openbao-setup --tail=120 || true
-    kubectl -n "${SPIFFE_NS}" logs ds/spiffe-runtime-agent --tail=120 || true
-    kubectl -n "${ZOT_NS}" logs deploy/zot --tail=120 || true
+    kubectl -n "${FLUX_NS}" logs deploy/flux-operator --tail=200 || true
+    kubectl -n "${SPIFFE_NS}" logs ds/spiffe-runtime-agent --tail=200 || true
+    kubectl -n "${SPIFFE_NS}" logs deploy/spiffe-runtime-broker --tail=200 || true
+    kubectl -n "${ZOT_NS}" logs deploy/zot --tail=200 || true
   fi
   if [ "${KEEP_CLUSTER}" != "true" ]; then
     log "Destroying the cluster"
