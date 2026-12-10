@@ -22,8 +22,8 @@ demo apps.
 
 ## Architecture
 
-- OpenBao is bootstrapped with a dev-mode Enterprise chart. It holds the PKI
-  hierarchy and the `spiffe-jwt` plugin.
+- OpenBao runs from the upstream OpenBao chart in dev mode. It holds the PKI
+  hierarchy and the Enterprise `spiffe-jwt` plugin.
 - The SPIFFE runtime agent runs as a DaemonSet, serves the Workload API, SDS and
   the Broker API, and signs workload SVIDs through OpenBao.
 - Flux Operator and the Flux controllers run with SPIFFE mTLS enabled.
@@ -43,20 +43,23 @@ For local runs you also need a CPAR token with pull access to:
 
 ```shell
 export CPAR_TOKEN=...
+export GITHUB_TOKEN=...   # or run `gh auth login` first
 make bootstrap
 ```
 
 The Makefile creates the kind cluster, composes a local OpenBao image with the
-SPIFFE JWT plugin, creates the CPAR pull Secrets, and runs the Terraform
-bootstrap. Terraform installs OpenBao, the SPIFFE runtime chart and Flux
-Operator, then applies the `FluxInstance`.
+SPIFFE JWT plugin, creates the CPAR pull Secrets and the Git credential Secret,
+and runs the Terraform bootstrap. Terraform installs OpenBao, the SPIFFE runtime
+chart and Flux Operator, then applies the `FluxInstance`.
 
 The OpenBao setup Job provisions the PKI hierarchy, Kubernetes auth, the
 `spiffe-jwt` plugin and the agent policy. It waits for OpenBao to become
 reachable before configuring it.
 
 The default local flow uses `flux-mirror.local.yaml` and `CPAR_TOKEN`. CI uses
-`flux-mirror.ci.yaml` with GitHub Actions OIDC.
+`flux-mirror.ci.yaml` with GitHub Actions OIDC. Flux also needs to sync this
+private example repository, so the Makefile reads `GITHUB_TOKEN`, `GH_TOKEN` or
+the `gh` CLI login and stores it in the `flux-system-auth` Secret.
 
 Forward Envoy to open the example:
 

@@ -62,7 +62,7 @@ kubectl -n "${SPIFFE_NS}" rollout status ds/spiffe-runtime-agent --timeout=5m
 kubectl -n "${SPIFFE_NS}" rollout status deploy/spiffe-runtime-broker --timeout=5m
 
 log "Waiting for the infrastructure and apps"
-for ks in "${FLUX_NS}/flux-system" "${FLUX_NS}/openbao" "${FLUX_NS}/spiffe-runtime" "${FLUX_NS}/envoy-gateway" "${FLUX_NS}/gateway" "${FLUX_NS}/zot" "${FLUX_NS}/apps"; do
+for ks in "${FLUX_NS}/flux-system" "${FLUX_NS}/openbao" "${FLUX_NS}/spiffe-runtime" "${FLUX_NS}/envoy-gateway" "${FLUX_NS}/gateway" "${FLUX_NS}/zot"; do
   ns="${ks%%/*}"
   name="${ks#*/}"
   for _ in $(seq 1 60); do
@@ -70,6 +70,14 @@ for ks in "${FLUX_NS}/flux-system" "${FLUX_NS}/openbao" "${FLUX_NS}/spiffe-runti
     sleep 5
   done
   kubectl -n "${ns}" wait "kustomization/${name}" --for=condition=Ready --timeout=15m
+done
+kubectl -n "${FLUX_NS}" wait resourcesets/apps --for=condition=Ready --timeout=15m
+for name in frontend backend; do
+  for _ in $(seq 1 60); do
+    kubectl -n "${name}" get "kustomization/${name}" >/dev/null 2>&1 && break
+    sleep 5
+  done
+  kubectl -n "${name}" wait "kustomization/${name}" --for=condition=Ready --timeout=15m
 done
 kubectl wait helmreleases --all -A --for=condition=Ready --timeout=10m
 
