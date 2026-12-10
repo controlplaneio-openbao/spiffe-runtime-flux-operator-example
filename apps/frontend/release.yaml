@@ -34,6 +34,7 @@ spec:
       enabled: true
     spiffe:
       enabled: true
+      endpointSocket: unix:///spiffe-workload-api/agent.sock
       # Only Envoy may call the HTTPS port.
       authorizedIDs:
         - spiffe://example.org/ns/envoy-gateway-system/envoy

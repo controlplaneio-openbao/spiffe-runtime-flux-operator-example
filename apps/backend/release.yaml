@@ -36,5 +36,6 @@ spec:
       enabled: true
     spiffe:
       enabled: true
+      endpointSocket: unix:///spiffe-workload-api/agent.sock
       authorizedIDs:
         - spiffe://example.org/ns/frontend/Deployment/podinfo
