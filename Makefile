@@ -6,9 +6,9 @@ OPENBAO_NS ?= openbao
 FLUX_NS ?= flux-system
 TRUST_DOMAIN ?= example.org
 SPIFFE_RUNTIME_VERSION ?= 0.0.3
-FLUX_MIRROR_CONFIG ?= flux-mirror.local.yaml
+FLUX_MIRROR_CONFIG ?= flux-mirror.ci.yaml
 # Optional path to a Docker config.json containing cpar.dev credentials. When
-# set, it replaces the flux-mirror login/secret flow for pull access.
+# set, it replaces the local flux-mirror login for pull access.
 CPAR_DOCKERCONFIG ?=
 CPAR_DOCKER_CONFIG_DIR ?= $(CURDIR)/.cpar-docker
 CPAR_DOCKER_ENV := DOCKER_CONFIG="$(CPAR_DOCKER_CONFIG_DIR)"

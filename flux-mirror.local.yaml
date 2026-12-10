@@ -1,7 +1,0 @@
-apiVersion: mirror.plugin.fluxcd.io/v1beta2
-kind: Config
-hosts:
-  - host: cpar.dev
-    credential:
-      username: cpar
-      value: ${CPAR_TOKEN}

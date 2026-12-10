@@ -45,18 +45,10 @@ Install these locally:
 | `kind` | creating the cluster and loading images |
 | `terraform` | kind cluster and Flux bootstrap |
 | `kubectl` | namespaces, pull Secrets and inspection |
-| `flux` | Flux CLI; e2e and the CPAR token/OIDC flow |
-| `mirror` CLI plugin (`flux mirror`) or standalone `flux-mirror` | CPAR token/OIDC flow only |
+| `gh` | authenticated GitHub CLI for the Flux Git sync token |
 | `openssl` | generating the Receiver token |
 | `git` | resolving `GIT_REF` and cloning the example |
 | `make` | running the bootstrap targets |
-
-For the CPAR token/OIDC flow, the Flux CLI plugin is used as
-`flux mirror ...`; a standalone `flux-mirror` binary on `PATH` is also
-accepted. The Makefile detects either form.
-
-Optional: `gh` is only used as a fallback to obtain the GitHub token when
-`GITHUB_TOKEN` and `GH_TOKEN` are unset.
 
 You need CPAR pull access to:
 
@@ -66,23 +58,16 @@ You need CPAR pull access to:
 
 ## Bootstrap
 
-Use either a Docker config file or a CPAR token:
+Bootstrap with your CPAR Docker config:
 
 ```shell
-# Option A: a dockerconfigjson with cpar.dev auth (recommended for sharing)
 export CPAR_DOCKERCONFIG=/absolute/path/to/cpar-dockerconfig.json
-
-# Option B: log in through flux-mirror
-# export CPAR_TOKEN=...
-
-# Optional when `gh auth token` is already available:
-# export GITHUB_TOKEN=...
-
 make bootstrap
 ```
 
-With `CPAR_DOCKERCONFIG`, the Makefile uses the file for Docker pulls and
-creates the Kubernetes pull Secrets directly; `flux-mirror` is not needed.
+The Makefile uses the file for Docker pulls and creates the Kubernetes pull
+Secrets directly. It reads the Flux Git sync token from your existing
+authenticated `gh` CLI.
 
 The Makefile creates the kind cluster, composes a local OpenBao image with the
 SPIFFE JWT plugin, creates the CPAR pull Secrets and the Git credential Secret,
@@ -98,12 +83,10 @@ reachable before configuring it.
   <img alt="Terraform bootstraps OpenBao, the SPIFFE runtime and Flux Operator" src="diagrams/terraform-bootstrap.png">
 </picture>
 
-The token/OIDC flow uses `flux-mirror.local.yaml` and `CPAR_TOKEN` locally, and
-`flux-mirror.ci.yaml` with GitHub Actions OIDC in CI. CI runs `flux-mirror
-login`, and the Makefile copies the resulting Docker config into
-`.cpar-docker/config.json` for the image build and pull Secrets. Flux needs to
-sync this private example repository, so the Makefile reads `GITHUB_TOKEN`,
-`GH_TOKEN` or the `gh` CLI login and stores it in the `flux-system-auth` Secret.
+CI runs `flux-mirror login` with `flux-mirror.ci.yaml` and GitHub Actions OIDC;
+the Makefile copies the resulting Docker config into `.cpar-docker/config.json`
+for the image build and pull Secrets. This is internal to the workflow and does
+not change the local recipe.
 
 Forward Envoy to open the example:
 
