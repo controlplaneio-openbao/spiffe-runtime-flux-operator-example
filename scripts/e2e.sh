@@ -96,6 +96,7 @@ cleanup() {
     kubectl -n "${FLUX_NS}" describe kustomization/zot || true
     kubectl -n "${FLUX_NS}" get resourcesetinputproviders -o yaml || true
     kubectl -n "${ZOT_NS}" describe deployment/zot || true
+    kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
     kubectl -n flux-operator-bootstrap logs job/flux-operator-bootstrap --tail=200 || true
     kubectl -n "${OPENBAO_NS}" logs job/openbao-setup --tail=120 || true
     kubectl -n "${FLUX_NS}" logs deploy/flux-operator --tail=200 || true

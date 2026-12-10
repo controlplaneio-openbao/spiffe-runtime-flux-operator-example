@@ -32,7 +32,8 @@ data:
               "policies": [
                 {
                   "users": [
-                    "http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080/spiffe://example.org/ns/flux-system/ResourceSetInputProvider/zot-tags"
+                    "http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080/spiffe://example.org/ns/flux-system/ResourceSetInputProvider/zot-tags",
+                    "http://spiffe-runtime-oidc-discovery.spiffe-system.svc:8080/spiffe://example.org/ns/flux-system/OCIRepository/zot-seed"
                   ],
                   "actions": ["read"]
                 }

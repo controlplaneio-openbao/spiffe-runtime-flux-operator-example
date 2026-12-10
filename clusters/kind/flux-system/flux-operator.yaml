@@ -7,7 +7,7 @@ metadata:
 spec:
   interval: 1h
   releaseName: flux-operator
-  serviceAccountName: flux
+  serviceAccountName: flux-operator
   chart:
     kind: OCIRepository
     spec:

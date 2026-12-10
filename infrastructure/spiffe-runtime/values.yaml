@@ -27,6 +27,9 @@ spiffeIDs:
       - matchLabels:
           k8s.spiffe.openbao.controlplane.io/kind: ResourceSetInputProvider
           k8s.spiffe.openbao.controlplane.io/namespace: flux-system
+      - matchLabels:
+          k8s.spiffe.openbao.controlplane.io/kind: OCIRepository
+          k8s.spiffe.openbao.controlplane.io/namespace: flux-system
 
   # Envoy Gateway proxy. Every Deployment in the namespace gets the same
   # stable endpoint identity; only the proxy mounts the Workload API socket.
@@ -57,6 +60,8 @@ agent:
     allowedResources:
       - group: fluxcd.controlplane.io
         plural: resourcesetinputproviders
+      - group: source.toolkit.fluxcd.io
+        plural: ocirepositories
 
 brokers:
   - id: spiffe://example.org/ns/flux-system/Deployment/flux-operator
@@ -66,3 +71,5 @@ brokers:
         resources:
           - group: fluxcd.controlplane.io
             plural: resourcesetinputproviders
+          - group: source.toolkit.fluxcd.io
+            plural: ocirepositories

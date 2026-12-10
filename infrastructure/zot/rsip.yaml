@@ -18,3 +18,19 @@ spec:
   insecure: true
   serviceAccountName: zot-puller
   url: oci://zot.zot.svc:5000/stefanprodan/podinfo
+---
+# Zot on-demand sync only materializes a repository after a manifest request.
+# This OCIRepository pulls one known tag through Zot using the same object
+# identity path as the RSIP, which seeds the tag before zot-tags lists it.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: zot-seed
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: oci://zot.zot.svc:5000/stefanprodan/podinfo
+  ref:
+    tag: "6.11.2"
+  insecure: true
+  serviceAccountName: zot-puller
