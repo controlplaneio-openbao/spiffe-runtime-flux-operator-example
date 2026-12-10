@@ -109,16 +109,6 @@ SPIFFE ID.
   <img alt="Each app gets its own restricted namespace" src="diagrams/apps-tenancy.png">
 </picture>
 
-## End-to-end test
-
-```shell
-make e2e
-```
-
-The script bootstraps the example and checks the Workload API, SPIFFE mTLS
-through Envoy, SDS and the Broker API-backed Zot access. It destroys the
-cluster unless `KEEP_CLUSTER=true`.
-
 ## Layout
 
 ```text
@@ -130,7 +120,6 @@ infrastructure/envoy-gateway/   Envoy Gateway HelmRelease
 infrastructure/gateway/    Gateway, routes and BackendTLSPolicies
 infrastructure/zot/        Zot, its config and the object-identity RSIP
 apps/                      podinfo frontend and backend
-scripts/e2e.sh             end-to-end checks
 ```
 
 The OpenBao setup is intentionally disposable: dev mode keeps the example
