@@ -61,7 +61,7 @@ You need CPAR pull access to:
 Bootstrap with your CPAR Docker config:
 
 ```shell
-export CPAR_DOCKERCONFIG=/absolute/path/to/cpar-dockerconfig.json
+export CPAR_DOCKERCONFIG=./config.json
 make bootstrap
 ```
 
