@@ -31,5 +31,5 @@ variable "revision" {
 variable "debug_on_failure" {
   description = "Relay bootstrap Job logs on failure."
   type        = bool
-  default     = false
+  default     = true
 }
