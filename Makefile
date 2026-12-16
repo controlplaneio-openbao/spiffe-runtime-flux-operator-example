@@ -89,6 +89,10 @@ cpar-secrets: flux-mirror-check
 		--from-literal=username=x-access-token \
 		--from-literal=password="$${GIT_TOKEN}" \
 		--dry-run=client -o yaml | kubectl apply -f - >/dev/null
+	@if ! kubectl -n $(OPENBAO_NS) get secret openbao-unseal >/dev/null 2>&1; then \
+		kubectl -n $(OPENBAO_NS) create secret generic openbao-unseal \
+			--from-literal=key="$$(openssl rand -hex 32)" >/dev/null; \
+	fi
 	@test -r "$(CPAR_DOCKER_CONFIG_DIR)/config.json" || { echo "run make cpar-login first" >&2; exit 1; }
 	@for ns in $(OPENBAO_NS) $(SPIFFE_NS) flux-operator-bootstrap; do \
 		kubectl -n "$$ns" create secret generic cpar-pull \

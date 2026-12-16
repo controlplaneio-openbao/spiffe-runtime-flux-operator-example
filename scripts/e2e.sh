@@ -109,7 +109,7 @@ cleanup() {
     kubectl -n envoy-gateway-system get deployment -o yaml || true
     kubectl get events -A --sort-by=.lastTimestamp | tail -60 || true
     kubectl -n flux-operator-bootstrap logs job/flux-operator-bootstrap --tail=200 || true
-    kubectl -n "${OPENBAO_NS}" logs job/openbao-setup --tail=120 || true
+    kubectl -n "${OPENBAO_NS}" logs statefulset/openbao --tail=200 || true
     kubectl -n "${FLUX_NS}" logs deploy/flux-operator --tail=200 || true
     kubectl -n "${SPIFFE_NS}" logs ds/spiffe-runtime-agent --tail=200 || true
     kubectl -n "${SPIFFE_NS}" logs deploy/spiffe-runtime-broker --tail=200 || true
@@ -138,9 +138,6 @@ STATUS_PID=$!
 
 log "Waiting for the FluxInstance"
 wait_condition fluxinstance flux "${FLUX_NS}" Ready 600
-
-log "Waiting for the OpenBao setup Job"
-wait_condition job openbao-setup "${OPENBAO_NS}" Complete 300
 
 log "Waiting for the SPIFFE runtime"
 kubectl -n "${SPIFFE_NS}" rollout status ds/spiffe-runtime-agent --timeout=5m

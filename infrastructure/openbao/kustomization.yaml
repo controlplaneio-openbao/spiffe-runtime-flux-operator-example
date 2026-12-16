@@ -7,6 +7,10 @@ configMapGenerator:
     namespace: openbao
     files:
       - values.yaml=values.yaml
+  - name: openbao-declarative-config
+    namespace: openbao
+    files:
+      - config.hcl=config.hcl
 generatorOptions:
   disableNameSuffixHash: true
   labels:

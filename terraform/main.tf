@@ -18,9 +18,21 @@ module "flux_operator_bootstrap" {
     instance_yaml = file("${path.root}/../clusters/kind/flux-system/flux-instance.yaml")
 
     prerequisites = {
-      # The setup Job waits for OpenBao, then provisions PKI, auth, and the
-      # spiffe-jwt plugin. It runs alongside the chart installs.
-      yamls = [file("${path.root}/../infrastructure/openbao/setup.yaml")]
+      # OpenBao self-initializes from this ConfigMap on startup, provisioning
+      # PKI, auth, and the spiffe-jwt plugin before serving requests.
+      yamls = [
+        yamlencode({
+          apiVersion = "v1"
+          kind       = "ConfigMap"
+          metadata = {
+            name      = "openbao-declarative-config"
+            namespace = "openbao"
+          }
+          data = {
+            "config.hcl" = file("${path.root}/../infrastructure/openbao/config.hcl")
+          }
+        })
+      ]
 
       charts = [
         {

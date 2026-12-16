@@ -1,6 +1,7 @@
 # Local demonstration OpenBao image: the Enterprise chart with an upstream
-# OpenBao image plus the SPIFFE JWT plugin baked in. Dev mode keeps the example
-# disposable; production deployments use persistent storage and unseal.
+# OpenBao image plus the SPIFFE JWT plugin baked in. Standalone mode with
+# static auto-unseal runs the normal production self-initialization path; the
+# example keeps data on an emptyDir because kind is disposable.
 global:
   tlsDisable: true
 
@@ -11,9 +12,26 @@ server:
     tag: dev
     pullPolicy: IfNotPresent
   dev:
+    enabled: false
+  standalone:
     enabled: true
-    devRootToken: root
-  extraArgs: "-dev-plugin-dir=/openbao/plugins"
+  # Run the declarative self-initialization from config.hcl before serving.
+  extraArgs: "-config=/openbao/userconfig/openbao-declarative-config/config.hcl"
+  extraVolumes:
+    - type: configMap
+      name: openbao-declarative-config
+  extraSecretEnvironmentVars:
+    - envName: OPENBAO_UNSEAL_KEY
+      secretName: openbao-unseal
+      secretKey: key
+  dataStorage:
+    enabled: false
+  volumes:
+    - name: data
+      emptyDir: {}
+  volumeMounts:
+    - name: data
+      mountPath: /openbao/data
   authDelegator:
     enabled: true
   readinessProbe:
