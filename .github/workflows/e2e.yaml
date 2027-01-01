@@ -29,7 +29,7 @@ jobs:
           install_only: true
 
       - name: Set up Flux CLI
-        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
 
       - name: Set up flux-mirror
         uses: fluxcd/flux-mirror/actions/setup@5ac513aec160a794b40db9bdb6a98c34227196a8 # v0.17.0
